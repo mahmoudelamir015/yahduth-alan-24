@@ -1,0 +1,67 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import type { CSSProperties } from "react";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { siteConfig } from "@/config/site";
+import { cairo, tajawal } from "@/lib/fonts";
+import "./globals.css";
+import { BackToTop } from "@/components/layout/back-to-top";
+import { breaking, siteSettings } from "@/lib/news";
+
+export const metadata: Metadata = {
+  title: { default: `${siteConfig.name} | ${siteConfig.kind}`, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.tagline,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const urgent = await breaking();
+  const settings = await siteSettings();
+  const hexToHsl = (hex: string) => {
+    const value = hex.replace("#", "");
+    if (!/^[0-9a-f]{6}$/i.test(value)) return "351 97% 53%";
+    const red = Number.parseInt(value.slice(0, 2), 16) / 255;
+    const green = Number.parseInt(value.slice(2, 4), 16) / 255;
+    const blue = Number.parseInt(value.slice(4, 6), 16) / 255;
+    const max = Math.max(red, green, blue), min = Math.min(red, green, blue), lightness = (max + min) / 2;
+    const delta = max - min;
+    const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+    const hue = delta === 0 ? 0 : max === red ? 60 * (((green - blue) / delta) % 6) : max === green ? 60 * ((blue - red) / delta + 2) : 60 * ((red - green) / delta + 4);
+    return `${Math.round((hue + 360) % 360)} ${Math.round(saturation * 100)}% ${Math.round(lightness * 100)}%`;
+  };
+  const themeStyle = {
+    "--header-bg": settings.appearance.header_bg,
+    "--primary": hexToHsl(settings.appearance.primary),
+    "--ring": hexToHsl(settings.appearance.primary),
+    "--breaking-bg": settings.appearance.breaking_bg,
+  } as CSSProperties;
+  return (
+    <html lang="ar" dir="rtl" className={`${tajawal.variable} ${cairo.variable}`} style={themeStyle}>
+      <body className="min-h-dvh font-body antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-primary-foreground"
+        >
+          انتقل إلى المحتوى
+        </a>
+        <SiteHeader
+          breaking={settings.breaking_enabled ? urgent.map((article) => ({ id: article.id, title: article.title, href: `/article/${article.slug}` })) : []}
+          searchEnabled={settings.search_enabled}
+          searchPlaceholder={settings.search_placeholder}
+          logoUrl={settings.logo_url}
+          editorialBoard={settings.editorial_board}
+        />
+        {children}
+        <SiteFooter />
+        <BackToTop />
+      </body>
+    </html>
+  );
+}

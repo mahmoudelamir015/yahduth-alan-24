@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArticleActions } from "@/components/news/article-actions";
+import { ArticleContent } from "@/components/news/article-content";
+import { NewsImage } from "@/components/news/news-image";
+import { ReadingProgress } from "@/components/news/reading-progress";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { bySlug, latest } from "@/lib/news";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const item = await bySlug((await params).slug);
+  return item ? { title: item.title, description: item.excerpt ?? undefined } : {};
+}
+
+export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+  const article = await bySlug((await params).slug);
+  if (!article) notFound();
+  const related = (await latest(6)).filter((item) => item.id !== article.id && item.category?.slug === article.category?.slug).slice(0, 3);
+
+  return (
+    <main id="main" className="container-site py-8">
+      <ReadingProgress />
+      <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, ...(article.category ? [{ label: article.category.name, href: `/category/${article.category.slug}` }] : []), { label: article.title }]} />
+      <div className="mt-5 grid gap-6 lg:grid-cols-[auto,minmax(0,1fr)]">
+        <ArticleActions title={article.title} />
+        <article className="min-w-0">
+          <p className="font-bold text-primary">{article.category?.name}</p>
+          <h1 className="mt-2 font-heading text-3xl font-extrabold leading-relaxed md:text-5xl">{article.title}</h1>
+          {article.excerpt && <p className="mt-4 text-lg leading-8 text-muted-foreground">{article.excerpt}</p>}
+          {article.cover_image_url && (
+            <NewsImage
+              src={article.cover_image_url}
+              alt={article.cover_image_alt ?? article.title}
+              width={1200}
+              height={675}
+              priority
+              className="mt-6 aspect-video w-full rounded-xl"
+            />
+          )}
+          <ArticleContent value={article.content} />
+        </article>
+      </div>
+      <section className="mt-12">
+        <h2 className="section-title">مقالات ذات صلة</h2>
+        <div className="mt-4 grid gap-5 sm:grid-cols-3">
+          {related.map((item) => (
+            <Link className="rounded-xl border border-border bg-card p-4 font-bold leading-relaxed transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg" key={item.id} href={`/article/${item.slug}`}>
+              {item.title}
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
