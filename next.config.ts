@@ -7,7 +7,7 @@ const DEFAULT_IMAGE_HOSTS = ["res.cloudinary.com", "picsum.photos", "i.picsum.ph
  * المتغير يقرأ من apps/web/.env.local فقط، ولا تُكتب أي أسرار هنا.
  */
 function resolveImageHosts(): string[] {
-  const fromEnv = (process.env.NEXT_PUBLIC_IMAGE_HOSTS ?? "")
+  const fromEnv = (process.env["NEXT_PUBLIC_IMAGE_HOSTS"] ?? "")
     .split(",")
     .map((host) => host.trim())
     .filter((host) => host.length > 0);
@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   images: {
+    // Cloudinary يرجّع WebP تلقائياً (f_auto,q_auto) والأصل يُحوَّل على السيرفر.
+    formats: ["image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: resolveImageHosts().map((hostname) => ({
       protocol: "https" as const,
       hostname,

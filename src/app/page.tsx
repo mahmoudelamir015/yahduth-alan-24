@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArticleCard } from "@/components/news/article-card";
 import { breaking, latest } from "@/lib/news";
 
+/** ISR: كاش 60 ثانية — الصفحة تُجلب من السيرفر بدل ما تكون فاضية في الـ build. */
+export const revalidate = 60;
+
 export default async function HomePage() {
   const [articles, urgent] = await Promise.all([latest(), breaking()]);
 

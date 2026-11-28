@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { optimizedImageUrl } from "@/lib/utils";
 
 const blurPlaceholder = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIj48ZmlsdGVyIGlkPSJiIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii4wNSIgbnVtT2N0YXZlcz0iMiIvPjxmZURpc3BsYWNlbWVudE1hcCBpblN0PSJTb3VyY2VHcmFwaGljIiBzY2FsZT0iMTIiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjYikiIGZpbGw9IiNkMWQ1ZGIiLz48L3N2Zz4=";
 
@@ -21,7 +22,7 @@ export function NewsImage({ src, alt, width, height, priority = false, className
     <div className={`relative overflow-hidden bg-slate-200 ${className}`}>
       {!loaded && <div aria-hidden className="news-shimmer absolute inset-0 z-10" />}
       <Image
-        src={src}
+        src={optimizedImageUrl(src)}
         alt={alt}
         width={width}
         height={height}

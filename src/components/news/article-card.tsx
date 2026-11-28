@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import type { Article } from "@/lib/news";
+import { optimizedImageUrl } from "@/lib/utils";
 
 const blurPlaceholder = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIj48ZmlsdGVyIGlkPSJiIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii4wNSIgbnVtT2N0YXZlcz0iMiIvPjxmZURpc3BsYWNlbWVudE1hcCBpblN0PSJTb3VyY2VHcmFwaGljIiBzY2FsZT0iMTIiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjYikiIGZpbGw9IiNkMWQ1ZGIiLz48L3N2Zz4=";
 
@@ -25,7 +26,7 @@ export function ArticleCard({ article, priority = false }: { article: Article; p
 				<div className="relative aspect-video overflow-hidden bg-muted">
 					{!imageLoaded && <div aria-hidden className="news-shimmer absolute inset-0 z-10" />}
 					<Image
-						src={article.cover_image_url}
+						src={optimizedImageUrl(article.cover_image_url)}
 						alt={article.cover_image_alt ?? article.title}
 						width={800}
 						height={450}

@@ -5,6 +5,9 @@ import { ArticleCard } from "@/components/news/article-card";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { byCategory } from "@/lib/news";
 
+/** ISR: كاش 60 ثانية لصفحة القسم. */
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await byCategory(slug);

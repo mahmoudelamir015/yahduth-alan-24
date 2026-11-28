@@ -8,6 +8,9 @@ import { ReadingProgress } from "@/components/news/reading-progress";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { bySlug, latest } from "@/lib/news";
 
+/** ISR: كاش 60 ثانية للمقالة (وشريط التحميل يبقى في loading.tsx). */
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const item = await bySlug((await params).slug);
   return item ? { title: item.title, description: item.excerpt ?? undefined } : {};
