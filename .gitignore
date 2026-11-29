@@ -12,3 +12,10 @@ out
 next-env.d.ts
 .DS_Store
 .pnpm-debug.log
+
+.vercel
+.env*
+
+# local diagnostic artifacts (never commit)
+/env-check.txt
+/src/lib/diagnostic-guard.ts

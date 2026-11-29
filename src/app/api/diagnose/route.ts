@@ -1,5 +1,6 @@
 import { promises as dns } from "node:dns";
 import { NextResponse } from "next/server";
+import { guardDiagnosticEndpoint } from "@/lib/diagnostic-guard";
 import { failureCode, supabaseConfig, supabaseUrl } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -64,8 +65,13 @@ async function resolvable(host: string): Promise<Record<string, unknown>> {
  *  2) DNS lookup للهوست المكتوب وللهوست المُستخدم فعلياً.
  *  3) fetch مباشر بـ apikey + Authorization ومعرفة السبب الحقيقي للفشل.
  *  4) اختبار على المشروع المعروف كـ fallback.
+ *
+ * الحماية: Development مفتوح؛ Production يحتاج DIAGNOSE_TOKEN (هيدر/بيرر/كويري).
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const guard = guardDiagnosticEndpoint(request);
+  if (!guard.allowed) return guard.response;
+
   const configuredHost = supabaseConfig.normalizedUrl ? new URL(supabaseConfig.normalizedUrl).host : null;
   const resolvedHost = supabaseUrl ? new URL(supabaseUrl).host : null;
 

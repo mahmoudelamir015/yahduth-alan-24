@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site";
 import { cairo, tajawal } from "@/lib/fonts";
 import "./globals.css";
 import { BackToTop } from "@/components/layout/back-to-top";
-import { breaking, siteSettings } from "@/lib/news";
+import { breaking, editorialBoardMembers, siteSettings } from "@/lib/news";
 
 export const metadata: Metadata = {
   title: { default: `${siteConfig.name} | ${siteConfig.kind}`, template: `%s | ${siteConfig.name}` },
@@ -24,6 +24,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const urgent = await breaking();
   const settings = await siteSettings();
+  const boardMembers = await editorialBoardMembers();
   const hexToHsl = (hex: string) => {
     const value = hex.replace("#", "");
     if (!/^[0-9a-f]{6}$/i.test(value)) return "351 97% 53%";
@@ -56,7 +57,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           searchEnabled={settings.search_enabled}
           searchPlaceholder={settings.search_placeholder}
           logoUrl={settings.logo_url}
-          editorialBoard={settings.editorial_board}
+          editorialBoard={boardMembers}
         />
         {children}
         <SiteFooter />

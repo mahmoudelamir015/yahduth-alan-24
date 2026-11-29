@@ -336,6 +336,42 @@ export type Database = {
           },
         ]
       }
+      editorial_board: {
+        Row: {
+          id: string
+          name: string
+          position: string
+          bio: string | null
+          avatar_url: string | null
+          display_order: number
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          position: string
+          bio?: string | null
+          avatar_url?: string | null
+          display_order?: number
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          position?: string
+          bio?: string | null
+          avatar_url?: string | null
+          display_order?: number
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       media: {
         Row: {
           alt_text: string | null

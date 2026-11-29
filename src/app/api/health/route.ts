@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardDiagnosticEndpoint } from "@/lib/diagnostic-guard";
 import { supabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +11,13 @@ export const runtime = "nodejs";
  *   - كم مقال published؟ وكم منهم published_at <= now()؟
  *   - كم مقال is_breaking؟
  * استخدمه بعد الـ Redeploy على Vercel: /api/health
+ *
+ * الحماية: Development مفتوح؛ Production يحتاج DIAGNOSE_TOKEN (هيدر/بيرر/كويري).
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const guard = guardDiagnosticEndpoint(request);
+  if (!guard.allowed) return guard.response;
+
   if (!supabase) {
     return NextResponse.json({ ok: false, reason: "missing_env", message: "NEXT_PUBLIC_SUPABASE_URL أو ANON_KEY غير موجودين في بيئة التشغيل." }, { status: 500 });
   }
