@@ -3,6 +3,7 @@ import { ContactForm } from "@/components/news/contact-form";
 import { EditorialBoard } from "@/components/layout/editorial-board";
 import { AuthorCard } from "@/components/news/author-card";
 import { authors, editorialBoardMembers, siteSettings } from "@/lib/news";
+import { sanitizePageHtml } from "@/lib/sanitize";
 import type { SitePage } from "@/lib/pages";
 
 interface PageViewProps {
@@ -20,13 +21,14 @@ export async function PageView({ page, showEditorialBoard = false }: PageViewPro
   const settings = showEditorialBoard ? await siteSettings() : null;
   const boardMembers = showEditorialBoard ? await editorialBoardMembers() : [];
   const boardAuthors = showEditorialBoard && settings?.appearance.show_author_card ? await authors() : [];
+  const safeContent = sanitizePageHtml(page.content);
 
   return (
     <main id="main" className="container-site max-w-3xl py-10">
       <h1 className="section-title">{page.title}</h1>
       <div
         className="prose-article mt-6 [&_p]:leading-8 [&_ul]:my-4 [&_li]:my-1 [&_h2]:text-xl [&_h3]:text-lg"
-        dangerouslySetInnerHTML={{ __html: page.content }}
+        dangerouslySetInnerHTML={{ __html: safeContent }}
       />
       {settings && boardMembers.length > 0 && (
         <div className="mt-10">

@@ -26,7 +26,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <ReadingProgress />
       <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, ...(article.category ? [{ label: article.category.name, href: `/category/${article.category.slug}` }] : []), { label: article.title }]} />
       <div className="mt-5 grid gap-6 lg:grid-cols-[auto,minmax(0,1fr)]">
-        <ArticleActions title={article.title} />
+        <ArticleActions title={article.title} articleId={article.id} />
         <article className="min-w-0">
           <p className="font-bold text-primary">{article.category?.name}</p>
           <h1 className="mt-2 font-heading text-3xl font-extrabold leading-relaxed md:text-5xl">{article.title}</h1>
