@@ -16,8 +16,6 @@ interface BookmarkRow {
   };
 }
 
-export const metadata = { title: "المحفوظات" };
-
 export default function BookmarksPage() {
   const [rows, setRows] = useState<BookmarkRow[]>([]);
   const [loading, setLoading] = useState(true);
