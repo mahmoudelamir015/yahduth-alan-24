@@ -8,6 +8,16 @@ import { cairo, tajawal } from "@/lib/fonts";
 import "./globals.css";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { breaking, editorialBoardMembers, siteSettings } from "@/lib/news";
+import { headers } from "next/headers";
+
+async function isMaintenanceRequest(): Promise<boolean> {
+  try {
+    const headerList = await headers();
+    return (headerList.get("x-pathname") ?? "").startsWith("/maintenance");
+  } catch {
+    return false;
+  }
+}
 
 export const metadata: Metadata = {
   title: { default: `${siteConfig.name} | ${siteConfig.kind}`, template: `%s | ${siteConfig.name}` },
@@ -22,9 +32,13 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const urgent = await breaking();
   const settings = await siteSettings();
-  const boardMembers = await editorialBoardMembers();
+  // صفحة الصيانة لازم تطلع لوحدها — من غير هيدر/فوتر/شريط عاجل.
+  // (الـ middleware بيوجّه كل الطلبات لـ /maintenance لما الصيانة مفعّلة،
+  //  فالفحص هنا بيمسك حالة الدخول المباشر على المسار.)
+  const isMaintenanceRoute = await isMaintenanceRequest();
+  const urgent = isMaintenanceRoute ? [] : await breaking();
+  const boardMembers = isMaintenanceRoute ? [] : await editorialBoardMembers();
   const hexToHsl = (hex: string) => {
     const value = hex.replace("#", "");
     if (!/^[0-9a-f]{6}$/i.test(value)) return "351 97% 53%";
@@ -52,16 +66,18 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           انتقل إلى المحتوى
         </a>
-        <SiteHeader
-          breaking={settings.breaking_enabled ? urgent.map((article) => ({ id: article.id, title: article.title, href: `/article/${article.slug}` })) : []}
-          searchEnabled={settings.search_enabled}
-          searchPlaceholder={settings.search_placeholder}
-          logoUrl={settings.logo_url}
-          editorialBoard={boardMembers}
-        />
+        {!isMaintenanceRoute && (
+          <SiteHeader
+            breaking={settings.breaking_enabled ? urgent.map((article) => ({ id: article.id, title: article.title, href: `/article/${article.slug}` })) : []}
+            searchEnabled={settings.search_enabled}
+            searchPlaceholder={settings.search_placeholder}
+            logoUrl={settings.logo_url}
+            editorialBoard={boardMembers}
+          />
+        )}
         {children}
-        <SiteFooter />
-        <BackToTop />
+        {!isMaintenanceRoute && <SiteFooter />}
+        {!isMaintenanceRoute && <BackToTop />}
       </body>
     </html>
   );
