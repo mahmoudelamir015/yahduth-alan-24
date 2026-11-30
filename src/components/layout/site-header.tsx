@@ -1,20 +1,19 @@
 import { mainNav } from "@/config/nav";
 import { siteConfig } from "@/config/site";
 import { BreakingTicker, type TickerItem } from "./breaking-ticker";
+import { EditorialBoard, type EditorialBoardMember } from "./editorial-board";
 import { HeaderSearch } from "./header-search";
 import { LiveDate } from "./live-date";
 import { MainNav } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
 import { SiteLogo } from "./site-logo";
-import { EditorialBoard } from "./editorial-board";
-import type { EditorialBoard as EditorialBoardData } from "@/lib/news";
 
 interface SiteHeaderProps {
   breaking?: readonly TickerItem[];
   searchEnabled?: boolean;
   searchPlaceholder?: string;
   logoUrl?: string | null;
-  editorialBoard: EditorialBoardData;
+  editorialBoard: readonly EditorialBoardMember[];
 }
 
 export function SiteHeader({ breaking = [], searchEnabled = true, searchPlaceholder = "ابحث في الأخبار", logoUrl, editorialBoard }: SiteHeaderProps) {
@@ -34,7 +33,7 @@ export function SiteHeader({ breaking = [], searchEnabled = true, searchPlacehol
         </div>
       </div>
 
-      <EditorialBoard board={editorialBoard} />
+      <EditorialBoard members={editorialBoard} />
 
       <nav aria-label="الصفحة الرئيسية" className="hidden border-t border-border md:block">
         <div className="container-site">

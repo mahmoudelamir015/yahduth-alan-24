@@ -1,28 +1,42 @@
-import type { EditorialBoard } from "@/lib/news";
+export interface EditorialBoardMember {
+  id: string;
+  name: string;
+  position: string;
+  bio: string | null;
+  avatar_url: string | null;
+}
 
-const members = [
-  { role: "رئيس مجلس الإدارة", key: "chairman" },
-  { role: "رئيس التحرير", key: "editor_in_chief" },
-  { role: "مدير مكتب المحافظات", key: "provincial_office" },
-] as const satisfies readonly { role: string; key: keyof EditorialBoard }[];
-
-export function EditorialBoard({ board, alwaysVisible = false }: { board: EditorialBoard; alwaysVisible?: boolean }) {
+/**
+ * شريط هيئة التحرير في الموقع العام — يقرأ من جدول editorial_board
+ * (migration 0014). يعرض فقط الأعضاء النشطين (is_active = true) ومرتبين
+ * حسب display_order. لو مفيش أعضاء، الشريط يختفي تماماً.
+ */
+export function EditorialBoard({
+  members,
+  alwaysVisible = false,
+}: {
+  members: readonly EditorialBoardMember[];
+  alwaysVisible?: boolean;
+}) {
   const items = members
-    .map(({ role, key }) => ({ role, name: (board[key] ?? "").trim() }))
+    .map((member) => ({
+      id: member.id,
+      position: (member.position ?? "").trim(),
+      name: (member.name ?? "").trim(),
+    }))
     .filter((item) => item.name.length > 0);
 
   if (items.length === 0) return null;
 
   return (
     <div
-      className={`${
-        alwaysVisible ? "block" : "hidden md:block"
-      } border-y border-amber-400/40 bg-[#fdfbf7]`}
+      className={`${alwaysVisible ? "block" : "hidden md:block"
+        } border-y border-amber-400/40 bg-[#fdfbf7]`}
     >
       <div className="container-site">
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 py-3 font-body">
           {items.map((item, index) => (
-            <div key={item.role} className="flex items-center gap-x-4">
+            <div key={item.id} className="flex items-center gap-x-4">
               {index > 0 && (
                 <>
                   {/* خط رأسي ذهبي رفيع — على الشاشات الواسعة */}
@@ -34,7 +48,7 @@ export function EditorialBoard({ board, alwaysVisible = false }: { board: Editor
                 </>
               )}
               <p className="flex items-baseline gap-2 whitespace-nowrap leading-none">
-                <span className="text-xs font-medium text-gray-500 sm:text-sm">{item.role}:</span>
+                <span className="text-xs font-medium text-gray-500 sm:text-sm">{item.position}:</span>
                 <span className="font-body text-sm font-bold tracking-tight text-gray-900 sm:text-base">{item.name}</span>
               </p>
             </div>

@@ -201,3 +201,121 @@
   .ticker-track { animation: none; }
   .news-shimmer::after { animation: none; }
 }
+
+/* ============================================================================
+   صفحة وضع الصيانة — /maintenance
+   كل الأنيميشن بيلتزم بـ prefers-reduced-motion (بيلتغي في آخر الملف).
+   ============================================================================ */
+.maintenance-shell {
+  background:
+    radial-gradient(120% 90% at 80% -10%, hsl(var(--primary) / 0.14), transparent 60%),
+    radial-gradient(90% 70% at 0% 110%, hsl(28 93% 55% / 0.14), transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #fff7f8 55%, #fffdfb 100%);
+}
+
+.maintenance-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(60px);
+  opacity: 0.55;
+  animation: maintenance-float 16s ease-in-out infinite;
+}
+.maintenance-orb-1 {
+  width: 22rem; height: 22rem;
+  top: -6rem; right: -5rem;
+  background: hsl(var(--primary) / 0.45);
+}
+.maintenance-orb-2 {
+  width: 18rem; height: 18rem;
+  bottom: -5rem; left: -4rem;
+  background: hsl(28 93% 55% / 0.42);
+  animation-delay: -5s;
+}
+.maintenance-orb-3 {
+  width: 14rem; height: 14rem;
+  top: 38%; left: 52%;
+  background: hsl(196 63% 50% / 0.3);
+  animation-delay: -9s;
+}
+
+.maintenance-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(hsl(var(--foreground) / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 20%, transparent 100%);
+}
+
+.maintenance-badge {
+  color: hsl(var(--primary));
+  background: linear-gradient(145deg, #ffffff, hsl(var(--primary) / 0.09));
+  border: 1px solid hsl(var(--primary) / 0.22);
+  box-shadow:
+    0 20px 45px -20px hsl(var(--primary) / 0.55),
+    inset 0 1px 0 #ffffff;
+  animation: maintenance-pulse 3.2s ease-in-out infinite;
+}
+
+.maintenance-dot {
+  width: 0.6rem; height: 0.6rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  opacity: 0.85;
+}
+
+.maintenance-fade {
+  opacity: 1;
+}
+
+/* الأنيميشن تحسين بصري فقط: المحتوى ظاهر افتراضيًا حتى لو الأنيميشن ماشتغلش
+   (screenshot/زائر بيفضّل تقليل الحركة/متصفح قديم) — مش بنخفي النص أبدًا. */
+@media (prefers-reduced-motion: no-preference) {
+  .maintenance-fade {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: maintenance-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .maintenance-delay-1 { animation-delay: 0.1s; }
+  .maintenance-delay-2 { animation-delay: 0.22s; }
+  .maintenance-delay-3 { animation-delay: 0.34s; }
+  .maintenance-delay-4 { animation-delay: 0.46s; }
+}
+
+@keyframes maintenance-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-18px, 22px, 0) scale(1.08); }
+}
+@keyframes maintenance-rise {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes maintenance-pulse {
+  0%, 100% { box-shadow: 0 20px 45px -20px hsl(var(--primary) / 0.55), inset 0 1px 0 #ffffff; }
+  50%      { box-shadow: 0 26px 60px -18px hsl(var(--primary) / 0.7), inset 0 1px 0 #ffffff; }
+}
+@keyframes maintenance-bounce {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50%      { opacity: 1;   transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance-orb,
+  .maintenance-badge,
+  .maintenance-dot,
+  .maintenance-fade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .maintenance-dot {
+    opacity: 0.35;
+    animation: maintenance-bounce 1.4s ease-in-out infinite;
+  }
+  .maintenance-dot-2 { animation-delay: 0.18s; }
+  .maintenance-dot-3 { animation-delay: 0.36s; }
+}
