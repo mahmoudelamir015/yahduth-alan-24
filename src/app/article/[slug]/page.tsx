@@ -6,7 +6,9 @@ import { ArticleContent } from "@/components/news/article-content";
 import { NewsImage } from "@/components/news/news-image";
 import { ReadingProgress } from "@/components/news/reading-progress";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { CommentSection } from "@/components/news/comment-section";
 import { bySlug, latest } from "@/lib/news";
+import { supabase } from "@/lib/supabase";
 
 /** ISR: كاش 60 ثانية للمقالة (وشريط التحميل يبقى في loading.tsx). */
 export const revalidate = 60;
@@ -20,6 +22,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await bySlug((await params).slug);
   if (!article) notFound();
   const related = (await latest(6)).filter((item) => item.id !== article.id && item.category?.slug === article.category?.slug).slice(0, 3);
+  const { data: comments } = supabase
+    ? await supabase.from("comments").select("id, author_name, content, created_at").eq("article_id", article.id).eq("status", "approved").order("created_at", { ascending: false }).limit(50)
+    : { data: [] };
 
   return (
     <main id="main" className="container-site py-8">
@@ -54,6 +59,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
       </section>
+      <CommentSection articleId={article.id} comments={(comments ?? []).map((comment) => ({ id: comment.id, authorName: comment.author_name, content: comment.content, createdAt: comment.created_at }))} />
     </main>
   );
 }

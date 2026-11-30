@@ -29,6 +29,27 @@ function published<T>(request: T): T { return request; }
 function publishCutoff(): string { return new Date().toISOString(); }
 
 export async function latest(limit = 12): Promise<Article[]> { if (!supabase) return []; const { data } = await published(supabase.from("articles").select(fields).eq("status", "published").lte("published_at", publishCutoff())).order("published_at", { ascending: false }).limit(limit); return rows(data); }
+export async function publishedSitemapArticles(): Promise<{ slug: string; published_at: string | null }[]> {
+  if (!supabase) return [];
+  const pageSize = 500;
+  const articles: { slug: string; published_at: string | null }[] = [];
+  for (let from = 0; from < 49_999; from += pageSize) {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("slug, published_at")
+      .eq("status", "published")
+      .lte("published_at", publishCutoff())
+      .order("published_at", { ascending: false })
+      .range(from, Math.min(from + pageSize - 1, 49_998));
+    if (error) {
+      console.error("[sitemap] published article query failed:", error.message);
+      break;
+    }
+    articles.push(...(data ?? []));
+    if (!data || data.length < pageSize) break;
+  }
+  return articles;
+}
 export async function breaking(): Promise<Article[]> { if (!supabase) return []; const { data } = await published(supabase.from("articles").select(fields).eq("status", "published").lte("published_at", publishCutoff())).eq("is_breaking", true).order("published_at", { ascending: false }); return rows(data); }
 export async function siteSettings(): Promise<SiteSettings> { if (!supabase) return fallbackSettings; const { data } = await supabase.from("site_settings").select("logo_url, breaking_enabled, search_enabled, search_placeholder, appearance").eq("id", true).maybeSingle(); if (!data) return fallbackSettings; const appearance = data.appearance as Partial<AppearanceSettings> | null; return { ...(data as unknown as Omit<SiteSettings, "appearance">), appearance: { ...fallbackSettings.appearance, ...appearance } }; }
 /**

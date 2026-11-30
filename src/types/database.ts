@@ -666,7 +666,7 @@ export type Database = {
         | "scheduled"
         | "published"
         | "archived"
-      comment_status: "pending" | "approved" | "rejected"
+      comment_status: "pending" | "approved" | "rejected" | "spam"
       media_resource_type: "image" | "video"
       profile_status: "active" | "invited" | "disabled"
       subscriber_status: "subscribed" | "unsubscribed"
@@ -798,7 +798,7 @@ export const Constants = {
   public: {
     Enums: {
       article_status: ["draft", "review", "scheduled", "published", "archived"],
-      comment_status: ["pending", "approved", "rejected"],
+      comment_status: ["pending", "approved", "rejected", "spam"],
       media_resource_type: ["image", "video"],
       profile_status: ["active", "invited", "disabled"],
       subscriber_status: ["subscribed", "unsubscribed"],
