@@ -14,8 +14,11 @@ next-env.d.ts
 .pnpm-debug.log
 
 .vercel
+.vercel.bak
 .env*
 
 # local diagnostic artifacts (never commit)
 /env-check.txt
-/src/lib/diagnostic-guard.ts
+# ملاحظة: src/lib/diagnostic-guard.ts ملف **مصدر** مستخدم في production
+# (api/health + api/diagnose)، فمش بيتم تجاهله. حمايته عبر DIAGNOSE_TOKEN
+# في متغيرات البيئة، مش بالـ gitignore.
