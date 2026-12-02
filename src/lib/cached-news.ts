@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { latest, breaking, bySlug, headline, ARTICLES_TAG, type Article } from "./news";
+import { latest, breaking, bySlug, headline, categories, ARTICLES_TAG, CATEGORIES_TAG, type Article, type Category } from "./news";
 
 /**
  * نسخ كاش من news functions بعلامة "articles".
@@ -26,3 +26,7 @@ export const cachedHeadline = (): Promise<Article | null> =>
 
 export const cachedBySlug = (slug: string): Promise<Article | null> =>
   unstable_cache(() => bySlug(slug), ["articles-by-slug", slug], { tags: [ARTICLES_TAG], revalidate: 60 })();
+
+/** الأقسام النشطة — cached تحت tag "categories" عشان تظهر فوراً بعد أي تعديل. */
+export const cachedCategories = (): Promise<Category[]> =>
+  unstable_cache(() => categories(), ["categories-active"], { tags: [CATEGORIES_TAG], revalidate: 300 })();

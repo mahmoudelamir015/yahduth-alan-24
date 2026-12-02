@@ -5,6 +5,7 @@ import { ArticleActions } from "@/components/news/article-actions";
 import { ArticleContent } from "@/components/news/article-content";
 import { NewsImage } from "@/components/news/news-image";
 import { ReadingProgress } from "@/components/news/reading-progress";
+import { ArticleViewTracker } from "@/components/news/article-view-tracker";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CommentSection } from "@/components/news/comment-section";
 import { latest } from "@/lib/news";
@@ -16,7 +17,11 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const item = await cachedBySlug((await params).slug);
-  return item ? { title: item.title, description: item.excerpt ?? undefined } : {};
+  // notFound هنا (مش في الصفحة) عشان الحالة تطلع 404 صح. لما بنرميها من الصفحة
+  // بعد ما الرد بدأ يتمرّر، Next بيرجّع 200 مع صفحة "غير موجود" — soft 404
+  // بيضر السيو واللينكات القديمة.
+  if (!item) notFound();
+  return { title: item.title, description: item.excerpt ?? undefined };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,6 +45,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <main id="main" className="container-site py-8">
+      <ArticleViewTracker articleId={article.id} />
       <ReadingProgress />
       <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, ...(article.category ? [{ label: article.category.name, href: `/category/${article.category.slug}` }] : []), { label: article.title }]} />
       <div className="mt-5 grid gap-6 lg:grid-cols-[auto,minmax(0,1fr)]">

@@ -112,8 +112,23 @@ export const supabaseConfig = {
  * fetch مع إعادة محاولة واحدة عند فشل الشبكة، وطباعة سبب الفشل الكامل
  * في لوجز Vercel (cause.code = ENOTFOUND / ETIMEDOUT / ECONNRESET ...).
  */
+/**
+ * AbortSignal.timeout مش موجودة في سفاري أقدم من 16.4 ولا في متصفحات أندرويد
+ * القديمة — استدعاؤها هناك بيرمي TypeError. بنستخدمها لو موجودة، وإلا مؤقت عادي.
+ */
+function timeoutSignal(ms: number): AbortSignal | undefined {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+    return AbortSignal.timeout(ms);
+  }
+  if (typeof AbortController === "undefined") return undefined;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms) as unknown as { unref?: () => void };
+  timer.unref?.();
+  return controller.signal;
+}
+
 async function resilientFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const request = (): Promise<Response> => fetch(input, { ...init, signal: AbortSignal.timeout(15_000) });
+  const request = (): Promise<Response> => fetch(input, { ...init, signal: init?.signal ?? timeoutSignal(15_000) });
   try {
     return await request();
   } catch (error) {

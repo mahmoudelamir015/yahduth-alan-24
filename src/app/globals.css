@@ -157,6 +157,12 @@
   }
 }
 
+h1,
+h2 {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
 @keyframes ticker-scroll {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }

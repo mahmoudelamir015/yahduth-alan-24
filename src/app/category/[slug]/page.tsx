@@ -11,7 +11,9 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await byCategory(slug);
-  return { title: data.category?.name ?? "قسم الأخبار", description: data.category?.description ?? undefined };
+  // 404 حقيقي للقسم غير الموجود (كان بيرجّع 200 بصفحة فاضية).
+  if (!data.category) notFound();
+  return { title: data.category.name, description: data.category.description ?? undefined };
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {

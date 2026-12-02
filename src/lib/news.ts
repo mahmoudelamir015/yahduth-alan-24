@@ -48,6 +48,30 @@ function publishCutoff(): string { return new Date().toISOString(); }
 /** اسم الـ tag اللي بيتربط بكل fetch للمقالات — بنستخدمه مع revalidateTag('articles'). */
 export const ARTICLES_TAG = "articles";
 
+/** tag الأقسام — أي تعديل في لوحة التحكم بيمسحه فيظهر القسم الجديد في القائمة فوراً. */
+export const CATEGORIES_TAG = "categories";
+
+/**
+ * الأقسام النشطة اللي بتظهر في قائمة الموقع.
+ *
+ * قبل كده القائمة كانت ثابتة في src/config/nav.ts، فأي قسم جديد يتضاف من
+ * لوحة التحكم مكانش بيظهر في الموقع أبداً — مهما عملنا revalidate.
+ */
+export async function categories(): Promise<Category[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id,slug,name,description")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  if (error) {
+    console.error("[categories] read failed:", error.message);
+    return [];
+  }
+  return Array.isArray(data) ? (data as Category[]) : [];
+}
+
 export async function latest(limit = 12): Promise<Article[]> { if (!supabase) return []; const { data } = await published(supabase.from("articles").select(fields).eq("status", "published").lte("published_at", publishCutoff())).order("published_at", { ascending: false }).limit(limit); return rows(data); }
 export async function publishedSitemapArticles(): Promise<{ slug: string; published_at: string | null }[]> {
   if (!supabase) return [];
@@ -110,7 +134,35 @@ export async function maintenanceState(): Promise<MaintenanceState> {
  * الجدول editorial_board (migration 0014) و RLS بيسمح بالقراءة للجميع.
  * لو عاد الجدول مش موجود أو فاضي → مصفوفة فاضية، والشريط بيختفي تلقائياً.
  */
-export async function editorialBoardMembers(): Promise<{ id: string; name: string; position: string; bio: string | null; avatar_url: string | null }[]> { if (!supabase) return []; const { data, error } = await supabase.from("editorial_board").select("id,name,position,bio,avatar_url").eq("is_active", true).order("display_order", { ascending: true }).order("created_at", { ascending: true }); if (error) { console.error("[editorial_board] read failed:", error.message); return []; } return Array.isArray(data) ? (data as { id: string; name: string; position: string; bio: string | null; avatar_url: string | null }[]) : []; }
+export async function editorialBoardMembers(): Promise<{ id: string; name: string; position: string; bio: string | null; avatar_url: string | null }[]> {
+  if (!supabase) return [];
+
+  // المصدر الجديد: site_settings.editorial_board (JSONB) — migration 0031.
+  const fromSettings = await supabase.from("site_settings").select("editorial_board").eq("id", true).maybeSingle();
+  if (!fromSettings.error) {
+    const raw = (fromSettings.data as { editorial_board?: unknown } | null)?.editorial_board;
+    if (Array.isArray(raw)) {
+      return raw
+        .map((row) => row as Record<string, unknown>)
+        .map((row) => ({
+          id: typeof row.id === "string" ? row.id : String(row.name ?? ""),
+          name: typeof row.name === "string" ? row.name.trim() : "",
+          position: typeof row.position === "string" ? row.position.trim() : "",
+          bio: typeof row.bio === "string" ? row.bio : null,
+          avatar_url: typeof row.avatar_url === "string" ? row.avatar_url : null,
+        }))
+        .filter((row) => row.name.length > 0);
+    }
+  }
+
+  // fallback: الجدول القديم (لو العمود الجديد لسه مش موجود في القاعدة).
+  const { data, error } = await supabase.from("editorial_board").select("id,name,position,bio,avatar_url").eq("is_active", true).order("display_order", { ascending: true }).order("created_at", { ascending: true });
+  if (error) {
+    console.error("[editorial_board] read failed:", error.message);
+    return [];
+  }
+  return Array.isArray(data) ? (data as { id: string; name: string; position: string; bio: string | null; avatar_url: string | null }[]) : [];
+}
 export async function bySlug(slug: string): Promise<Article | null> { if (!supabase) return null; const { data } = await published(supabase.from("articles").select(fields).eq("status", "published").lte("published_at", publishCutoff())).eq("slug", slug).maybeSingle(); return data ? data as unknown as Article : null; }
 /**
  * مقالات قسم محدد + بيانات القسم + count للمقالات المنشورة.

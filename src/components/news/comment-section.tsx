@@ -45,11 +45,20 @@ export function CommentSection({ articleId, comments }: { articleId: string; com
   return (
     <section className="mt-12 border-t border-border pt-8" aria-labelledby="comments-title">
       <h2 id="comments-title" className="section-title">التعليقات ({comments.length})</h2>
-      <form onSubmit={submit} className="mt-5 grid gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
+      <form onSubmit={submit} className="relative mt-5 grid gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
         <label className="grid gap-1 text-sm font-bold">الاسم<input name="authorName" required maxLength={80} className="h-11 rounded-lg border border-border bg-background px-3 font-normal" /></label>
         <label className="grid gap-1 text-sm font-bold">البريد الإلكتروني<input name="email" type="email" required maxLength={254} className="h-11 rounded-lg border border-border bg-background px-3 font-normal" /></label>
         <label className="grid gap-1 text-sm font-bold sm:col-span-2">تعليقك<textarea name="content" required minLength={3} maxLength={3000} rows={4} className="rounded-lg border border-border bg-background p-3 font-normal" /></label>
-        <label aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">اتركه فارغًا<input name="website" tabIndex={-1} autoComplete="off" /></label>
+        {/*
+          حقل مصيدة للبوتات: صفر حجم ومقصوص جوه الصفحة. الشكل القديم
+          (absolute -left-[10000px]) كان بيوسّع منطقة التمرير في الصفحة
+          لعرض 10000px، وعلى موبايل RTL كان المربع الأبيض الفاضي ده هو
+          اللي بيتعرض — الشاشة البيضاء على صفحة المقال.
+        */}
+        <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
+          <label htmlFor="comment-website">اتركه فارغًا</label>
+          <input id="comment-website" name="website" tabIndex={-1} autoComplete="off" />
+        </div>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <button type="submit" disabled={submitting} className="rounded-lg bg-primary px-5 py-2.5 font-bold text-primary-foreground disabled:opacity-60">{submitting ? "جارٍ الإرسال…" : "إرسال التعليق"}</button>
           <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>

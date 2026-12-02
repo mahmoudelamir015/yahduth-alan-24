@@ -8,7 +8,7 @@ import { cairo, tajawal } from "@/lib/fonts";
 import "./globals.css";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { editorialBoardMembers, siteSettings } from "@/lib/news";
-import { cachedBreaking } from "@/lib/cached-news";
+import { cachedBreaking, cachedCategories } from "@/lib/cached-news";
 import { headers } from "next/headers";
 
 async function isMaintenanceRequest(): Promise<boolean> {
@@ -35,11 +35,12 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // جلب متوازي: settings + maintenance check + breaking + editorial board — كلها
   // بتطلع مع بعض بـ Promise.all بدل ما تطلع ورا بعض (وفّر ~150-300ms في الصفحة الرئيسية).
-  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw] = await Promise.all([
+  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw, navCategories] = await Promise.all([
     siteSettings(),
     isMaintenanceRequest(),
     cachedBreaking(),
     editorialBoardMembers(),
+    cachedCategories(),
   ]);
   // صفحة الصيانة لازم تطلع لوحدها — من غير هيدر/فوتر/شريط عاجل.
   const urgent = isMaintenanceRoute ? [] : urgentRaw;
@@ -78,6 +79,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             searchPlaceholder={settings.search_placeholder}
             logoUrl={settings.logo_url}
             editorialBoard={boardMembers}
+            categories={navCategories}
           />
         )}
         {children}

@@ -10,7 +10,9 @@ interface PageRouteProps {
 export async function generateMetadata({ params }: PageRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const page: SitePage | null = await publishedPage(slug);
-  return { title: page ? page.title : "الصفحة غير موجودة" };
+  // 404 حقيقي بدل 200 بصفحة "غير موجودة" (soft 404).
+  if (!page) notFound();
+  return { title: page.title };
 }
 
 export default async function DynamicPage({ params }: PageRouteProps) {

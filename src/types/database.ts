@@ -83,18 +83,21 @@ export type Database = {
           created_at: string
           id: number
           ip_hash: string | null
+          referrer_host: string | null
         }
         Insert: {
           article_id: string
           created_at?: string
           id?: never
           ip_hash?: string | null
+          referrer_host?: string | null
         }
         Update: {
           article_id?: string
           created_at?: string
           id?: never
           ip_hash?: string | null
+          referrer_host?: string | null
         }
         Relationships: [
           {
@@ -652,7 +655,7 @@ export type Database = {
         Returns: boolean
       }
       record_article_view: {
-        Args: { p_article_id: string; p_ip_hash?: string }
+        Args: { p_article_id: string; p_ip_hash?: string; p_referrer_host?: string }
         Returns: undefined
       }
       show_limit: { Args: never; Returns: number }
