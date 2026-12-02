@@ -14,9 +14,13 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
 }
 
 export default async function AuthorPage({ params }: AuthorPageProps) {
-  const settings = await siteSettings();
+  // جلب متوازي: إعدادات الموقع + بيانات الكاتب/مقالاته في نفس الوقت.
+  const [settings, authorResult] = await Promise.all([
+    siteSettings(),
+    byAuthor((await params).id),
+  ]);
   if (!settings.appearance.show_author_card) notFound();
-  const { author, items } = await byAuthor((await params).id);
+  const { author, items } = authorResult;
   if (!author) notFound();
 
   return (

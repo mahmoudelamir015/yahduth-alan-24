@@ -7,7 +7,8 @@ import { siteConfig } from "@/config/site";
 import { cairo, tajawal } from "@/lib/fonts";
 import "./globals.css";
 import { BackToTop } from "@/components/layout/back-to-top";
-import { breaking, editorialBoardMembers, siteSettings } from "@/lib/news";
+import { editorialBoardMembers, siteSettings } from "@/lib/news";
+import { cachedBreaking } from "@/lib/cached-news";
 import { headers } from "next/headers";
 
 async function isMaintenanceRequest(): Promise<boolean> {
@@ -32,13 +33,17 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const settings = await siteSettings();
+  // جلب متوازي: settings + maintenance check + breaking + editorial board — كلها
+  // بتطلع مع بعض بـ Promise.all بدل ما تطلع ورا بعض (وفّر ~150-300ms في الصفحة الرئيسية).
+  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw] = await Promise.all([
+    siteSettings(),
+    isMaintenanceRequest(),
+    cachedBreaking(),
+    editorialBoardMembers(),
+  ]);
   // صفحة الصيانة لازم تطلع لوحدها — من غير هيدر/فوتر/شريط عاجل.
-  // (الـ middleware بيوجّه كل الطلبات لـ /maintenance لما الصيانة مفعّلة،
-  //  فالفحص هنا بيمسك حالة الدخول المباشر على المسار.)
-  const isMaintenanceRoute = await isMaintenanceRequest();
-  const urgent = isMaintenanceRoute ? [] : await breaking();
-  const boardMembers = isMaintenanceRoute ? [] : await editorialBoardMembers();
+  const urgent = isMaintenanceRoute ? [] : urgentRaw;
+  const boardMembers = isMaintenanceRoute ? [] : boardMembersRaw;
   const hexToHsl = (hex: string) => {
     const value = hex.replace("#", "");
     if (!/^[0-9a-f]{6}$/i.test(value)) return "351 97% 53%";

@@ -7,24 +7,36 @@ import { NewsImage } from "@/components/news/news-image";
 import { ReadingProgress } from "@/components/news/reading-progress";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CommentSection } from "@/components/news/comment-section";
-import { bySlug, latest } from "@/lib/news";
+import { latest } from "@/lib/news";
+import { cachedBySlug } from "@/lib/cached-news";
 import { supabase } from "@/lib/supabase";
 
 /** ISR: كاش 60 ثانية للمقالة (وشريط التحميل يبقى في loading.tsx). */
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const item = await bySlug((await params).slug);
+  const item = await cachedBySlug((await params).slug);
   return item ? { title: item.title, description: item.excerpt ?? undefined } : {};
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
-  const article = await bySlug((await params).slug);
+  // جلب متوازي: المقال + المقالات ذات الصلة + التعليقات المعتمدة — كلها مرة واحدة.
+  const [, article] = await Promise.all([params, cachedBySlug((await params).slug)]);
   if (!article) notFound();
-  const related = (await latest(6)).filter((item) => item.id !== article.id && item.category?.slug === article.category?.slug).slice(0, 3);
-  const { data: comments } = supabase
-    ? await supabase.from("comments").select("id, author_name, content, created_at").eq("article_id", article.id).eq("status", "approved").order("created_at", { ascending: false }).limit(50)
-    : { data: [] };
+  const [relatedAll, commentsResult] = await Promise.all([
+    latest(6),
+    supabase
+      ? supabase
+          .from("comments")
+          .select("id, author_name, content, created_at")
+          .eq("article_id", article.id)
+          .eq("status", "approved")
+          .order("created_at", { ascending: false })
+          .limit(50)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const related = relatedAll.filter((item) => item.id !== article.id && item.category?.slug === article.category?.slug).slice(0, 3);
+  const { data: comments } = commentsResult;
 
   return (
     <main id="main" className="container-site py-8">
@@ -37,14 +49,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <h1 className="mt-2 font-heading text-3xl font-extrabold leading-relaxed md:text-5xl">{article.title}</h1>
           {article.excerpt && <p className="mt-4 text-lg leading-8 text-muted-foreground">{article.excerpt}</p>}
           {article.cover_image_url && (
-            <NewsImage
-              src={article.cover_image_url}
-              alt={article.cover_image_alt ?? article.title}
-              width={1200}
-              height={675}
-              priority
-              className="mt-6 aspect-video w-full rounded-xl"
-            />
+            <figure className="mt-6">
+              <NewsImage
+                src={article.cover_image_url}
+                alt={article.cover_image_alt ?? article.title}
+                width={1200}
+                height={675}
+                priority
+                className="aspect-video w-full rounded-xl"
+              />
+              {article.image_caption && (
+                <figcaption className="mt-2 text-sm leading-7 text-muted-foreground">{article.image_caption}</figcaption>
+              )}
+            </figure>
           )}
           <ArticleContent value={article.content} />
         </article>

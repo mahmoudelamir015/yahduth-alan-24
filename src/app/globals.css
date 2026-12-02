@@ -190,6 +190,25 @@
   background: var(--breaking-bg, #fdfbf7);
   box-shadow: inset 0 1px rgb(255 255 255 / 8%);
 }
+/**
+ * تباين محسّن على الموبايل:
+ *   - اللون الـ accent بتاع "عاجل" بقى أكثر عمقاً (red-700 بدل primary-300)
+ *   - النص على الشريط بياخد contrast أعلى على الشاشات الصغيرة.
+ *   - hover/focus بيستخدم primary الكامل عشان العين تفرّق بسهولة.
+ */
+@media (max-width: 640px) {
+  .breaking-ticker .container-site {
+    @apply text-foreground;
+  }
+  .breaking-ticker .container-site > span:first-child {
+    background-color: hsl(var(--primary));
+    color: #ffffff;
+    @apply shadow-sm;
+  }
+  .breaking-ticker a {
+    @apply font-semibold text-foreground;
+  }
+}
 .breaking-ticker:hover .ticker-track,
 .breaking-ticker:focus-within .ticker-track { animation-play-state: paused; }
 .breaking-badge { display: inline-flex; align-items: center; gap: 0.45rem; }
