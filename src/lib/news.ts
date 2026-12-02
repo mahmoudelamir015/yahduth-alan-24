@@ -137,25 +137,7 @@ export async function maintenanceState(): Promise<MaintenanceState> {
 export async function editorialBoardMembers(): Promise<{ id: string; name: string; position: string; bio: string | null; avatar_url: string | null }[]> {
   if (!supabase) return [];
 
-  // المصدر الجديد: site_settings.editorial_board (JSONB) — migration 0031.
-  const fromSettings = await supabase.from("site_settings").select("editorial_board").eq("id", true).maybeSingle();
-  if (!fromSettings.error) {
-    const raw = (fromSettings.data as { editorial_board?: unknown } | null)?.editorial_board;
-    if (Array.isArray(raw)) {
-      return raw
-        .map((row) => row as Record<string, unknown>)
-        .map((row) => ({
-          id: typeof row.id === "string" ? row.id : String(row.name ?? ""),
-          name: typeof row.name === "string" ? row.name.trim() : "",
-          position: typeof row.position === "string" ? row.position.trim() : "",
-          bio: typeof row.bio === "string" ? row.bio : null,
-          avatar_url: typeof row.avatar_url === "string" ? row.avatar_url : null,
-        }))
-        .filter((row) => row.name.length > 0);
-    }
-  }
-
-  // fallback: الجدول القديم (لو العمود الجديد لسه مش موجود في القاعدة).
+  // المصدر الوحيد: جدول editorial_board (لوحة التحكم بتكتب فيه).
   const { data, error } = await supabase.from("editorial_board").select("id,name,position,bio,avatar_url").eq("is_active", true).order("display_order", { ascending: true }).order("created_at", { ascending: true });
   if (error) {
     console.error("[editorial_board] read failed:", error.message);
