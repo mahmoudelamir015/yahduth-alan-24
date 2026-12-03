@@ -5,7 +5,7 @@ import { BreakingTicker, type TickerItem } from "./breaking-ticker";
 import { EditorialBoard, type EditorialBoardMember } from "./editorial-board";
 import { HeaderSearch } from "./header-search";
 import { LiveDate } from "./live-date";
-import { MainNav } from "./main-nav";
+import { MoreNav } from "./more-nav";
 import { MobileMenu } from "./mobile-menu";
 import { SiteLogo } from "./site-logo";
 
@@ -46,7 +46,7 @@ export function SiteHeader({ breaking = [], searchEnabled = true, searchPlacehol
 
       <nav aria-label="الصفحة الرئيسية" className="hidden border-t border-border md:block">
         <div className="container-site">
-          <MainNav items={navItems} />
+          <MoreNav items={navItems} />
         </div>
       </nav>
 
