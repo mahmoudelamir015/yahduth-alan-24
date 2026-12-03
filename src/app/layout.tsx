@@ -9,7 +9,10 @@ import "./globals.css";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { editorialBoardMembers, siteSettings } from "@/lib/news";
 import { cachedBreaking, cachedCategories } from "@/lib/cached-news";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { adsenseSettings, isValidPublisherId } from "@/lib/ads";
 import { headers } from "next/headers";
+import Script from "next/script";
 
 async function isMaintenanceRequest(): Promise<boolean> {
   try {
@@ -35,13 +38,16 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // جلب متوازي: settings + maintenance check + breaking + editorial board — كلها
   // بتطلع مع بعض بـ Promise.all بدل ما تطلع ورا بعض (وفّر ~150-300ms في الصفحة الرئيسية).
-  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw, navCategories] = await Promise.all([
+  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw, navCategories, adsense] = await Promise.all([
     siteSettings(),
     isMaintenanceRequest(),
     cachedBreaking(),
     editorialBoardMembers(),
     cachedCategories(),
+    adsenseSettings(),
   ]);
+  // سكربت أدسنس بيتحمّل بس لو المدير العام فعّله وحط Publisher ID صحيح.
+  const adsenseClient = adsense.enabled && isValidPublisherId(adsense.publisherId) ? adsense.publisherId : null;
   // صفحة الصيانة لازم تطلع لوحدها — من غير هيدر/فوتر/شريط عاجل.
   const urgent = isMaintenanceRoute ? [] : urgentRaw;
   const boardMembers = isMaintenanceRoute ? [] : boardMembersRaw;
@@ -82,9 +88,20 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             categories={navCategories}
           />
         )}
+        {!isMaintenanceRoute && <AdSlot placement="header" className="container-site pt-3" />}
         {children}
+        {!isMaintenanceRoute && <AdSlot placement="footer" className="container-site pb-2" />}
         {!isMaintenanceRoute && <SiteFooter />}
         {!isMaintenanceRoute && <BackToTop />}
+        {!isMaintenanceRoute && adsenseClient && (
+          <Script
+            id="adsbygoogle-init"
+            async
+            strategy="afterInteractive"
+            crossOrigin="anonymous"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+          />
+        )}
       </body>
     </html>
   );

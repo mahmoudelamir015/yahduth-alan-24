@@ -8,6 +8,8 @@ import { ReadingProgress } from "@/components/news/reading-progress";
 import { ArticleViewTracker } from "@/components/news/article-view-tracker";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CommentSection } from "@/components/news/comment-section";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { adsForPlacement } from "@/lib/ads";
 import { latest } from "@/lib/news";
 import { cachedBySlug } from "@/lib/cached-news";
 import { supabase } from "@/lib/supabase";
@@ -28,7 +30,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   // جلب متوازي: المقال + المقالات ذات الصلة + التعليقات المعتمدة — كلها مرة واحدة.
   const [, article] = await Promise.all([params, cachedBySlug((await params).slug)]);
   if (!article) notFound();
-  const [relatedAll, commentsResult] = await Promise.all([
+  // جلب متوازي: ذات صلة + تعليقات + إعلان الشريط الجانبي (لو موجود).
+  const [relatedAll, commentsResult, sidebarAds] = await Promise.all([
     latest(6),
     supabase
       ? supabase
@@ -39,6 +42,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           .order("created_at", { ascending: false })
           .limit(50)
       : Promise.resolve({ data: [] }),
+    adsForPlacement("sidebar"),
   ]);
   const related = relatedAll.filter((item) => item.id !== article.id && item.category?.slug === article.category?.slug).slice(0, 3);
   const { data: comments } = commentsResult;
@@ -48,7 +52,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <ArticleViewTracker articleId={article.id} />
       <ReadingProgress />
       <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, ...(article.category ? [{ label: article.category.name, href: `/category/${article.category.slug}` }] : []), { label: article.title }]} />
-      <div className="mt-5 grid gap-6 lg:grid-cols-[auto,minmax(0,1fr)]">
+      <div className={`mt-5 grid gap-6 lg:grid-cols-[auto,minmax(0,1fr)${sidebarAds.length > 0 ? ",300px" : ""}]`}>
         <ArticleActions title={article.title} articleId={article.id} />
         <article className="min-w-0">
           <p className="font-bold text-primary">{article.category?.name}</p>
@@ -69,8 +73,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               )}
             </figure>
           )}
-          <ArticleContent value={article.content} />
+          <ArticleContent value={article.content} adSlot={<AdSlot placement="in_article" />} adAfterParagraph={2} />
         </article>
+        {sidebarAds.length > 0 && (
+          <aside className="hidden lg:block" aria-label="إعلان">
+            <div className="sticky top-24">
+              <AdSlot placement="sidebar" />
+            </div>
+          </aside>
+        )}
       </div>
       <section className="mt-12">
         <h2 className="section-title">مقالات ذات صلة</h2>
