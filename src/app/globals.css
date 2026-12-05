@@ -344,3 +344,103 @@ h2 {
   .maintenance-dot-2 { animation-delay: 0.18s; }
   .maintenance-dot-3 { animation-delay: 0.36s; }
 }
+
+/* ============================================================================
+   نبض اليوم — شريط مواقيت الصلاة
+   كل الأنيميشن هنا CSS فقط على transform/opacity (مفيش layout reflow)،
+   وبيلتزم بـ prefers-reduced-motion وبزر إيقاف الحركة.
+   ============================================================================ */
+.nabd{--nabd-bg:#fdfbf7;--nabd-line:#e1e7ef;--nabd-ink:#0f1729;--nabd-muted:#5a687c;--nabd-amber:#fab429;position:relative;z-index:40;background:var(--nabd-bg);border-bottom:1px solid var(--nabd-line);color:var(--nabd-ink);font-size:13px;line-height:1.55}
+.nabd-main{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .85rem;width:100%;min-height:42px;padding:6px 0;background:none;border:0;cursor:pointer;text-align:start;font:inherit;color:inherit}
+.nabd-badge{display:inline-flex;flex:none;align-items:center;gap:.35rem;padding:4px 10px;border-radius:8px;background:linear-gradient(135deg,#39111d 0%,#642033 55%,#7a2a3f 100%);color:#fff;font-family:var(--font-cairo),var(--font-tajawal),sans-serif;font-weight:800;font-size:12px;white-space:nowrap}
+.nabd-dot{width:6px;height:6px;border-radius:999px;background:var(--nabd-amber);animation:nabd-pulse 2.8s ease-out infinite}
+.nabd-pray{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.nabd-k{color:var(--nabd-muted);font-size:12px}
+.nabd-v{font-family:var(--font-cairo),var(--font-tajawal),sans-serif;font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums}
+.nabd-ico{color:#c08a2e;flex:none}
+.nabd-count{display:inline-flex;align-items:center;gap:.3rem;padding:2px 9px;border-radius:999px;background:#fdecec;color:#cf1c1c;font-size:11.5px;font-weight:700;white-space:nowrap}
+.nabd-count strong{font-family:var(--font-cairo),var(--font-tajawal),sans-serif;font-weight:800;font-variant-numeric:tabular-nums;animation:nabd-tick .3s ease-out}
+.nabd-end{display:flex;align-items:center;gap:.5rem;margin-inline-start:auto}
+.nabd-ram-day{display:inline-flex;align-items:center;gap:.35rem;padding:2px 9px;border:1px solid #e7d3c4;border-radius:999px;background:#fff6f0;color:#7a2a3f;font-size:12px;white-space:nowrap}
+.nabd-chev{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid var(--nabd-line);border-radius:8px;background:#fff;color:var(--nabd-muted);transition:transform .22s ease,background-color .22s ease}
+.nabd[data-expanded="true"] .nabd-chev{transform:rotate(180deg);background:#f3f6fa}
+.nabd-panel{padding-bottom:12px;animation:nabd-open .24s ease-out both}
+.nabd-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding-bottom:10px}
+.nabd-city{display:inline-flex;align-items:center;gap:.4rem;padding:5px 10px;border:1px solid var(--nabd-line);border-radius:9px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--nabd-ink);cursor:pointer}
+.nabd-city-name{display:inline-flex;align-items:center;gap:.3rem}
+.nabd-city-gov{color:var(--nabd-muted);font-weight:600}
+.nabd-city-cta{padding-inline-start:.5rem;border-inline-start:1px solid var(--nabd-line);color:hsl(var(--primary));font-weight:800}
+.nabd-src{font-size:11px;color:var(--nabd-muted)}
+.nabd-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.nabd-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 4px;border:1px solid var(--nabd-line);border-radius:10px;background:#fff;transition:box-shadow .2s ease}
+.nabd-tile-label{display:inline-flex;align-items:center;gap:.25rem;font-size:11.5px;color:var(--nabd-muted)}
+.nabd-tile-time{font-family:var(--font-cairo),var(--font-tajawal),sans-serif;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.nabd-tile[data-next="true"]{border-color:transparent;background:linear-gradient(135deg,#39111d 0%,#642033 55%,#7a2a3f 100%);color:#fff;box-shadow:0 8px 20px rgba(57,17,29,.18)}
+.nabd-tile[data-next="true"] .nabd-tile-label{color:rgba(255,255,255,.82)}
+.nabd-tile[data-next="true"] .nabd-tile-time{color:#fff}
+.nabd-tile[data-next="true"] .nabd-ico{color:#f6d9a8}
+.nabd-tile-next{font-size:10px;font-weight:800;color:#ffd9a8}
+.nabd-prog{margin-top:10px}
+.nabd-track{height:4px;border-radius:999px;background:#eef2f7;overflow:hidden}
+.nabd-track i{display:block;width:100%;height:100%;border-radius:999px;background:linear-gradient(90deg,#7a2a3f,#b0354f);transform-origin:right center;transition:transform .6s ease}
+.nabd-prog-text{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem;margin:6px 0 0;font-size:11.5px;color:var(--nabd-muted)}
+.nabd-prog-text strong{color:hsl(var(--primary));font-family:var(--font-cairo),var(--font-tajawal),sans-serif}
+.nabd-link{display:inline-flex;align-items:center;gap:.25rem;padding:0;border:0;background:none;color:hsl(var(--primary));font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.nabd-link:hover{text-decoration:underline}
+.nabd-foot{display:flex;margin-top:8px}
+.nabd-pick{margin-top:8px;border:1px solid var(--nabd-line);border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.08);overflow:hidden;animation:nabd-open .2s ease-out both}
+.nabd-pick-head{display:flex;gap:.5rem;padding:8px;border-bottom:1px solid var(--nabd-line)}
+.nabd-search{display:flex;flex:1;align-items:center;gap:.4rem;padding:6px 10px;border:1px solid var(--nabd-line);border-radius:9px;background:#f7f9fc;color:var(--nabd-muted)}
+.nabd-search input{width:100%;border:0;background:none;outline:none;color:var(--nabd-ink);font:inherit;font-size:13px}
+.nabd-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--nabd-line);border-radius:9px;background:#fff;color:var(--nabd-muted);cursor:pointer}
+.nabd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;max-height:260px;margin:0;padding:6px;list-style:none;overflow:auto}
+.nabd-option{display:flex;align-items:center;justify-content:space-between;gap:.4rem;width:100%;padding:7px 9px;border:0;border-radius:8px;background:none;color:var(--nabd-ink);font:inherit;font-size:12.5px;text-align:start;cursor:pointer}
+.nabd-option:hover{background:#f5f7fa}
+.nabd-option[data-active="true"]{background:#fbe9ee;color:#8f1f39;font-weight:800}
+.nabd-option-gov{font-size:10.5px;color:var(--nabd-muted)}
+.nabd-empty{padding:12px;color:var(--nabd-muted);font-size:12.5px}
+@keyframes nabd-pulse{0%{box-shadow:0 0 0 0 rgba(250,180,41,.55)}70%{box-shadow:0 0 0 6px rgba(250,180,41,0)}100%{box-shadow:0 0 0 0 rgba(250,180,41,0)}}
+@keyframes nabd-tick{from{opacity:.35;transform:translateY(2px)}to{opacity:1;transform:none}}
+@keyframes nabd-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (max-width:640px){
+  .nabd-main{padding:7px 0;gap:2px .5rem;font-size:11.5px;line-height:1.45}
+  .nabd-imsak{display:none}
+  .nabd-badge{padding:3px 8px;font-size:11px}
+  .nabd-v{font-size:13px}
+  .nabd-k{font-size:11.5px}
+  .nabd-count{padding:1px 7px;font-size:11px}
+  .nabd-chev{width:24px;height:24px}
+  .nabd-end{width:auto;margin-inline-start:auto;gap:.4rem}
+  .nabd-k-ramadan{display:none}
+  .nabd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.nabd[data-motion="paused"] .nabd-dot,.nabd[data-motion="paused"] .nabd-count strong,.nabd[data-motion="paused"] .nabd-panel,.nabd[data-motion="paused"] .nabd-pick{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .nabd *,.nabd *::before,.nabd *::after{animation:none!important;transition:none!important}
+  .nabd-track i{transition:none}
+}
+
+/* ============================================================================
+   زر تثبيت التطبيق (أندرويد فقط)
+   ============================================================================ */
+.install-card{position:fixed;bottom:max(.75rem,env(safe-area-inset-bottom));left:.75rem;right:.75rem;z-index:40;display:flex;align-items:center;gap:.5rem;padding:11px 12px;border:1px solid #e1e7ef;border-radius:16px;background:#fff;box-shadow:0 16px 40px rgba(15,23,42,.22);animation:install-in .4s cubic-bezier(.22,1,.36,1) both}
+.install-cta{display:flex;flex:1;align-items:center;gap:.7rem;padding:0;border:0;background:none;font:inherit;text-align:start;cursor:pointer}
+.install-logo{flex:none;width:auto;height:40px;border-radius:6px}
+.install-label{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.4}
+.install-label strong{font-family:var(--font-cairo),var(--font-tajawal),sans-serif;font-size:12.5px;font-weight:800;color:#0f1729}
+.install-label small{font-size:11px;color:#5a687c}
+.install-close{display:grid;flex:none;place-items:center;width:26px;height:26px;border:0;border-radius:999px;background:#f3f6fa;color:#5a687c;cursor:pointer}
+@keyframes install-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (min-width:640px){.install-card{left:auto;right:1.25rem;width:23rem}}
+@media (prefers-reduced-motion:reduce){.install-card{animation:none}}
+
+/* ============================================================================
+   لمسات حركة خفيفة للموقع (CSS فقط، transform/opacity)
+   ============================================================================ */
+@media (prefers-reduced-motion:no-preference){
+  .site-footer a{position:relative}
+  .site-footer a::after{content:"";position:absolute;inset-inline:0;bottom:-3px;height:1px;background:hsl(var(--primary));transform:scaleX(0);transform-origin:right;transition:transform .25s ease}
+  .site-footer a:hover::after,.site-footer a:focus-visible::after{transform:scaleX(1)}
+  .section-title::before{transform-origin:top;animation:site-title-grow .55s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes site-title-grow{from{transform:scaleY(.15);opacity:.35}to{transform:none;opacity:1}}

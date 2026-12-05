@@ -18,6 +18,28 @@ function resolveImageHosts(): string[] {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  /**
+   * ملفات مواقيت الصلاة الثابتة (نبض اليوم) بتتقرأ من السيرفر وقت الرسم،
+   * فلازم تكون موجودة في حزمة الدالة على Vercel — ومن هنا بنضمن ده.
+   */
+  outputFileTracingIncludes: {
+    "/**": ["./public/data/nabd/**"],
+  },
+
+  async headers() {
+    return [
+      {
+        // ملفات المواقيت بتتغير مرة واحدة في السنة، واسمها فيه السنة → كاش سنة كاملة.
+        source: "/data/nabd/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
+    ];
+  },
+
   images: {
     // Cloudinary يرجّع WebP تلقائياً (f_auto,q_auto) والأصل يُحوَّل على السيرفر.
     formats: ["image/webp"],

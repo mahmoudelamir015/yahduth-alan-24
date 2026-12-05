@@ -7,10 +7,14 @@ import { siteConfig } from "@/config/site";
 import { cairo, tajawal } from "@/lib/fonts";
 import "./globals.css";
 import { BackToTop } from "@/components/layout/back-to-top";
-import { editorialBoardMembers, siteSettings } from "@/lib/news";
+import { editorialBoardMembers, siteSettings, type Article } from "@/lib/news";
 import { cachedBreaking, cachedCategories } from "@/lib/cached-news";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { adsenseSettings, isValidPublisherId } from "@/lib/ads";
+import { NabdBar } from "@/components/nabd/nabd-bar";
+import { cachedNabdSettings } from "@/lib/nabd/settings";
+import { InstallButton } from "@/components/pwa/install-button";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { headers } from "next/headers";
 import Script from "next/script";
 
@@ -26,6 +30,10 @@ async function isMaintenanceRequest(): Promise<boolean> {
 export const metadata: Metadata = {
   title: { default: `${siteConfig.name} | ${siteConfig.kind}`, template: `%s | ${siteConfig.name}` },
   description: siteConfig.tagline,
+  applicationName: siteConfig.name,
+  // PWA: أبل بتقرأ appleWebApp وأيقونة اللمس، وباقي المتصفحات بتقرأ /manifest.webmanifest.
+  appleWebApp: { capable: true, title: "يحدث الآن", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -38,13 +46,15 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // جلب متوازي: settings + maintenance check + breaking + editorial board — كلها
   // بتطلع مع بعض بـ Promise.all بدل ما تطلع ورا بعض (وفّر ~150-300ms في الصفحة الرئيسية).
-  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw, navCategories, adsense] = await Promise.all([
+  const [settings, isMaintenanceRoute, urgentRaw, boardMembersRaw, navCategories, adsense, nabdSettings] = await Promise.all([
     siteSettings(),
     isMaintenanceRequest(),
     cachedBreaking(),
     editorialBoardMembers(),
     cachedCategories(),
     adsenseSettings(),
+    // إعدادات شريط «نبض اليوم» — بتُجلب بالتوازي مع الباقي (مفيش أي تأخير إضافي).
+    cachedNabdSettings(),
   ]);
   // سكربت أدسنس بيتحمّل بس لو المدير العام فعّله وحط Publisher ID صحيح.
   const adsenseClient = adsense.enabled && isValidPublisherId(adsense.publisherId) ? adsense.publisherId : null;
@@ -80,7 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         {!isMaintenanceRoute && (
           <SiteHeader
-            breaking={settings.breaking_enabled ? urgent.map((article) => ({ id: article.id, title: article.title, href: `/article/${article.slug}` })) : []}
+            breaking={settings.breaking_enabled ? urgent.map((article: Article) => ({ id: article.id, title: article.title, href: `/article/${article.slug}` })) : []}
             searchEnabled={settings.search_enabled}
             searchPlaceholder={settings.search_placeholder}
             logoUrl={settings.logo_url}
@@ -88,11 +98,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             categories={navCategories}
           />
         )}
+        {!isMaintenanceRoute && <NabdBar settings={nabdSettings} />}
         {!isMaintenanceRoute && <AdSlot placement="header" className="container-site pt-3" />}
         {children}
         {!isMaintenanceRoute && <AdSlot placement="footer" className="container-site pb-2" />}
         {!isMaintenanceRoute && <SiteFooter />}
         {!isMaintenanceRoute && <BackToTop />}
+        {!isMaintenanceRoute && <InstallButton enabled={nabdSettings.install} />}
+        <ServiceWorkerRegister />
         {!isMaintenanceRoute && adsenseClient && (
           <Script
             id="adsbygoogle-init"

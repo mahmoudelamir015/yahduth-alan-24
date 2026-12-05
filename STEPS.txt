@@ -1,0 +1,37 @@
+افتح PowerShell جوّه فولدر المشروع (Shift + كليك يمين على الفولدر → Open PowerShell window here)
+وبعدين نفّذ الأوامر دي بالترتيب، واحد واحد.
+
+1)
+git pull
+if ($LASTEXITCODE -eq 0) { Write-Host "STEP 1 OK - project updated" -ForegroundColor Green } else { Write-Host "STEP 1 FAILED - STOP" -ForegroundColor Red }
+
+2)
+Expand-Archive -Path "$env:USERPROFILE\Downloads\nabd-alyawm.zip" -DestinationPath ".\_nabd" -Force
+Copy-Item ".\_nabd\*" -Destination "." -Recurse -Force
+Remove-Item ".\_nabd" -Recurse -Force
+Write-Host "STEP 2 OK - files copied" -ForegroundColor Green
+
+3)
+npm install
+if ($LASTEXITCODE -eq 0) { Write-Host "STEP 3 OK - packages ready" -ForegroundColor Green } else { Write-Host "STEP 3 FAILED - STOP" -ForegroundColor Red }
+
+4)
+npm run typecheck
+if ($LASTEXITCODE -eq 0) { Write-Host "STEP 4 OK - types clean" -ForegroundColor Green } else { Write-Host "STEP 4 FAILED - STOP" -ForegroundColor Red }
+
+5)
+npm run lint
+if ($LASTEXITCODE -eq 0) { Write-Host "STEP 5 OK - lint clean" -ForegroundColor Green } else { Write-Host "STEP 5 FAILED - STOP" -ForegroundColor Red }
+
+6)
+npm run build
+if ($LASTEXITCODE -eq 0) { Write-Host "STEP 6 OK - build succeeded" -ForegroundColor Green } else { Write-Host "STEP 6 FAILED - STOP" -ForegroundColor Red }
+
+7)
+git add -A
+git commit -m "Nabd Al-Yawm prayer bar + PWA install (Android)"
+git push
+if ($LASTEXITCODE -eq 0) { Write-Host "STEP 7 OK - pushed, Vercel will deploy" -ForegroundColor Green } else { Write-Host "STEP 7 FAILED - send me the red text" -ForegroundColor Red }
+
+8) اختياري — في Supabase → SQL Editor → الصق محتوى الملف:
+supabase/migrations/0034_nabd_settings.sql
