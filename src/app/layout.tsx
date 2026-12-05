@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site-url";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import type { CSSProperties } from "react";
@@ -28,6 +29,10 @@ async function isMaintenanceRequest(): Promise<boolean> {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: siteConfig.name, locale: siteConfig.locale, title: siteConfig.name, description: siteConfig.tagline, url: "/", images: [{ url: "/icons/icon-512.png", width: 512, height: 512 }] },
+  twitter: { card: "summary", title: siteConfig.name, description: siteConfig.tagline, images: ["/icons/icon-512.png"] },
   title: { default: `${siteConfig.name} | ${siteConfig.kind}`, template: `%s | ${siteConfig.name}` },
   description: siteConfig.tagline,
   applicationName: siteConfig.name,

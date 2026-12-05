@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageRouteProps): Promise<Meta
   const page: SitePage | null = await publishedPage(slug);
   // 404 حقيقي بدل 200 بصفحة "غير موجودة" (soft 404).
   if (!page) notFound();
-  return { title: page.title };
+  return { title: page.title, alternates: { canonical: `/pages/${encodeURIComponent(slug)}` } };
 }
 
 export default async function DynamicPage({ params }: PageRouteProps) {

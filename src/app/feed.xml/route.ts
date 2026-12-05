@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site-url";
 import { latest } from "@/lib/news";
 
 export const revalidate = 60;
@@ -13,7 +14,7 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yahdothalan24.com").replace(/\/$/, "");
+  const base = siteUrl();
   const articles = await latest(50);
   const items = articles.map((article) => `
     <item>

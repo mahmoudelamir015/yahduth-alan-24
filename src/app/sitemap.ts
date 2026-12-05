@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site-url";
 import type { MetadataRoute } from "next";
 import { publishedSitemapArticles, categories } from "@/lib/news";
 
@@ -5,7 +6,7 @@ import { publishedSitemapArticles, categories } from "@/lib/news";
 export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yahdothalan24.com";
+  const base = siteUrl();
   const articles = await publishedSitemapArticles();
   const articleUrls: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `${base}/article/${article.slug}`,

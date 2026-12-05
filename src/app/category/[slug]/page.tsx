@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const data = await byCategory(slug);
   // 404 حقيقي للقسم غير الموجود (كان بيرجّع 200 بصفحة فاضية).
   if (!data.category) notFound();
-  return { title: data.category.name, description: data.category.description ?? undefined };
+  return { title: data.category.name, description: data.category.description ?? undefined, alternates: { canonical: `/category/${encodeURIComponent(data.category.slug)}` } };
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {

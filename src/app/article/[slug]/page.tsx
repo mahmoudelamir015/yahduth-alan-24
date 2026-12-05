@@ -23,7 +23,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // بعد ما الرد بدأ يتمرّر، Next بيرجّع 200 مع صفحة "غير موجود" — soft 404
   // بيضر السيو واللينكات القديمة.
   if (!item) notFound();
-  return { title: item.title, description: item.excerpt ?? undefined };
+  const url = `/article/${encodeURIComponent(item.slug)}`;
+  const images = item.cover_image_url ? [{ url: item.cover_image_url, alt: item.cover_image_alt ?? item.title }] : undefined;
+  return {
+    title: item.title,
+    description: item.excerpt ?? undefined,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title: item.title,
+      description: item.excerpt ?? undefined,
+      publishedTime: item.published_at ?? undefined,
+      images,
+    },
+    twitter: { card: images ? "summary_large_image" : "summary", title: item.title, description: item.excerpt ?? undefined, images: images?.map((i) => i.url) },
+  };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
